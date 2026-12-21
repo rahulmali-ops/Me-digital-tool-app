@@ -138,9 +138,6 @@
 
     const cfg = categoryConfig(slug);
     document.getElementById("sheet-title").textContent = sheet.name;
-    document.getElementById("sheet-desc").textContent = cfg
-      ? `Organized by ${cfg.label} (“${cfg.field}”). Search within a category or across All. ${sheet.rows.length} rows · stored in this browser.`
-      : `Searchable inventory from “${sheet.name}”. ${sheet.rows.length} rows · ${sheet.columns.length} columns.`;
 
     const search = document.getElementById("search");
     const meta = document.getElementById("meta");
@@ -148,10 +145,17 @@
     const jump = document.getElementById("category-jump");
     const wrap = document.getElementById("table-wrap");
     const catLabel = document.getElementById("category-label");
+    const showCategoryChips = Boolean(chips);
+
+    document.getElementById("sheet-desc").textContent = cfg
+      ? showCategoryChips
+        ? `Organized by ${cfg.label} (“${cfg.field}”). Search within a category or across All. ${sheet.rows.length} rows · stored in this browser.`
+        : `Organized by ${cfg.label} (“${cfg.field}”). ${sheet.rows.length} rows · stored in this browser.`
+      : `Searchable inventory from “${sheet.name}”. ${sheet.rows.length} rows · ${sheet.columns.length} columns.`;
 
     let activeCategory = "All";
 
-    if (catLabel && cfg) {
+    if (catLabel && cfg && showCategoryChips) {
       catLabel.textContent = `Categories · ${cfg.label}`;
       catLabel.hidden = false;
     }
@@ -166,28 +170,30 @@
     }
 
     function paintChips(visibleRows) {
-      if (!chips || !cfg) return;
+      if (!cfg) return;
       const baseRows = sheet.rows.filter((row) =>
         rowMatchesSearch(row, sheet.columns, (search.value || "").trim().toLowerCase()),
       );
       const counts = buildCategoryCounts(baseRows, cfg);
       const total = baseRows.length;
 
-      chips.innerHTML =
-        `<button type="button" class="cat-chip${activeCategory === "All" ? " active" : ""}" data-cat="All">All <span>${total}</span></button>` +
-        counts
-          .map(([name, n]) => {
-            const active = activeCategory === name ? " active" : "";
-            return `<button type="button" class="cat-chip${active}" data-cat="${esc(name)}">${esc(name)} <span>${n}</span></button>`;
-          })
-          .join("");
+      if (chips) {
+        chips.innerHTML =
+          `<button type="button" class="cat-chip${activeCategory === "All" ? " active" : ""}" data-cat="All">All <span>${total}</span></button>` +
+          counts
+            .map(([name, n]) => {
+              const active = activeCategory === name ? " active" : "";
+              return `<button type="button" class="cat-chip${active}" data-cat="${esc(name)}">${esc(name)} <span>${n}</span></button>`;
+            })
+            .join("");
 
-      chips.querySelectorAll(".cat-chip").forEach((btn) => {
-        btn.onclick = () => {
-          activeCategory = btn.dataset.cat;
-          paint();
-        };
-      });
+        chips.querySelectorAll(".cat-chip").forEach((btn) => {
+          btn.onclick = () => {
+            activeCategory = btn.dataset.cat;
+            paint();
+          };
+        });
+      }
 
       if (jump) {
         if (activeCategory !== "All" || !counts.length) {
