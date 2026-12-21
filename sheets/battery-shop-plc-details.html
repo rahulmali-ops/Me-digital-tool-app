@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Battery-Shop_PLC Details · ME Digital Inventory</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-base="../">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="brand-orb" aria-hidden="true"></span>
+          <div class="brand-title">ME Digital</div>
+        </div>
+        <p class="brand-sub">Inventory tool for plant hardware, PLCs, and reserved IPs. Offline static package.</p>
+      </div>
+      <div>
+        <div class="nav-label">Sheets</div>
+        <ul class="nav-list" id="nav-sheets"></ul>
+      </div>
+      <div>
+        <div class="nav-label">Find</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" id="nav-search" href="../search.html">Search<small>Suggestions while you type</small></a></li>
+          <li><a class="nav-link" id="nav-ask" href="../chat.html">Ask inventory<small>Is this spec available?</small></a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="nav-label">Manage</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" id="nav-admin" href="../admin.html">Admin<small>Add, edit, delete · localStorage</small></a></li>
+        </ul>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="mobile-nav">
+        <select id="mobile-nav" aria-label="Navigate sheets"></select>
+      </div>
+      
+      <header class="hero">
+        <div class="hero-kicker">ME Digital</div>
+        <h1 id="sheet-title">Battery-Shop_PLC Details</h1>
+        <p id="sheet-desc"></p>
+      </header>
+      <div id="page-root">
+        <div class="toolbar">
+          <input class="search" id="search" placeholder="Search this sheet…" aria-label="Search sheet" />
+          <span class="meta-chip" id="meta"></span>
+        </div>
+        <div class="category-bar">
+          <div class="category-bar-label" id="category-label" hidden>Categories</div>
+          <div class="cat-chips" id="category-chips" role="tablist" aria-label="Categories"></div>
+        </div>
+        <div class="sheet-layout">
+          <aside class="category-jump" id="category-jump" hidden></aside>
+          <div class="table-wrap" id="table-wrap"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  <script src="../js/seed-data.js"></script>
+  <script src="../js/categories.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/search-engine.js"></script>
+  <script src="../js/app.js"></script>
+  <script>MEApp.initSheetPage("battery-shop-plc-details");</script>
+</body>
+</html>
