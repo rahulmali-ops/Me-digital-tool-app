@@ -83,6 +83,12 @@
       askLink.setAttribute("href", pathPrefix() + "chat.html");
     }
 
+    const visualizeLink = document.getElementById("nav-visualize");
+    if (visualizeLink) {
+      visualizeLink.classList.toggle("active", active === "visualize");
+      visualizeLink.setAttribute("href", pathPrefix() + "visualize.html");
+    }
+
     if (mobile) {
       mobile.innerHTML =
         state.sheets
@@ -91,6 +97,7 @@
               `<option value="${esc(s.slug)}" ${active === s.slug ? "selected" : ""}>${esc(s.name)}</option>`,
           )
           .join("") +
+        `<option value="visualize" ${active === "visualize" ? "selected" : ""}>Visualize</option>` +
         `<option value="search" ${active === "search" ? "selected" : ""}>Search</option>` +
         `<option value="ask" ${active === "ask" ? "selected" : ""}>Ask inventory</option>` +
         `<option value="admin" ${active === "admin" ? "selected" : ""}>Admin</option>`;
@@ -99,6 +106,7 @@
         if (v === "admin") location.href = adminHref();
         else if (v === "search") location.href = pathPrefix() + "search.html";
         else if (v === "ask") location.href = pathPrefix() + "chat.html";
+        else if (v === "visualize") location.href = pathPrefix() + "visualize.html";
         else location.href = sheetHref(v);
       };
     }
@@ -722,5 +730,55 @@
     );
   }
 
-  window.MEApp = { initSheetPage, initAdminPage, initSearchPage, initChatPage, renderNav };
+  function initVisualizePage() {
+    const state = renderNav("visualize");
+    const root = document.getElementById("viz-root");
+    const meta = document.getElementById("viz-meta");
+    if (!root) return;
+
+    const sheets = state.sheets.slice().sort((a, b) => a.sort_order - b.sort_order);
+    const totalRows = sheets.reduce((sum, sheet) => sum + sheet.rows.length, 0);
+    if (meta) meta.textContent = `${sheets.length} sheets · ${totalRows} rows`;
+
+    root.innerHTML = sheets
+      .map((sheet) => {
+        const cfg = categoryConfig(sheet.slug);
+        const counts = cfg
+          ? buildCategoryCounts(sheet.rows, cfg)
+          : [["All rows", sheet.rows.length]];
+        const max = Math.max(...counts.map(([, n]) => n), 1);
+        const bars = counts
+          .map(([name, n]) => {
+            const pct = Math.max(4, Math.round((n / max) * 100));
+            const rawShare = sheet.rows.length ? (n / sheet.rows.length) * 100 : 0;
+            const share = n > 0 && rawShare < 1 ? "<1" : String(Math.round(rawShare));
+            const href = cfg
+              ? `${sheetPageHref(sheet.slug)}#${slugifyCat(name)}`
+              : sheetPageHref(sheet.slug);
+            return `
+              <a class="viz-bar" href="${href}">
+                <span class="viz-bar-label">${esc(name)}</span>
+                <span class="viz-bar-track" aria-hidden="true"><span class="viz-bar-fill" style="width:${pct}%"></span></span>
+                <span class="viz-bar-count">${n}<small>${share}%</small></span>
+              </a>`;
+          })
+          .join("");
+        const label = cfg ? cfg.label : "Rows";
+        return `
+          <section class="viz-card">
+            <header class="viz-card-head">
+              <div>
+                <span class="cat-banner-label">${esc(label)}</span>
+                <h2>${esc(sheet.name)}</h2>
+              </div>
+              <a class="hit-open" href="${sheetPageHref(sheet.slug)}">Open sheet</a>
+            </header>
+            <p class="viz-card-meta">${sheet.rows.length} rows · ${counts.length} categories</p>
+            <div class="viz-bars">${bars}</div>
+          </section>`;
+      })
+      .join("");
+  }
+
+  window.MEApp = { initSheetPage, initAdminPage, initSearchPage, initChatPage, initVisualizePage, renderNav };
 })();

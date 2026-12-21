@@ -13,8 +13,13 @@ Hardware List with IP Address   → Equipment Type
 Pivot Table 1                   → Equipment Type
 Reserved IP Address Details     → Line Name (line / area)
 
-Use category chips + jump list on each sheet. Search works with the active category.
-Sheet search also shows local suggestions as you type.
+Each sheet keeps a jump list and grouped sections for its category.
+Search works across the sheet. Sheet search also shows local suggestions as you type.
+
+Visualize (visualize.html)
+--------------------------
+One page of category charts for every sheet. Click a bar to open that
+category on the sheet. Counts follow the live inventory in this browser.
 
 Search (search.html)
 --------------------
