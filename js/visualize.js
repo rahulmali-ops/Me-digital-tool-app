@@ -44,6 +44,48 @@
     return "cat-" + String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
+  const SLICE_COLORS = [
+    "#0f766e",
+    "#d97706",
+    "#0e7490",
+    "#b45309",
+    "#14b8a6",
+    "#0369a1",
+    "#c2410c",
+    "#115e59",
+    "#a16207",
+    "#155e75",
+    "#9a3412",
+    "#134e4a",
+  ];
+
+  function shareLabel(n, total) {
+    const raw = total ? (n / total) * 100 : 0;
+    return n > 0 && raw < 1 ? "<1" : String(Math.round(raw));
+  }
+
+  function donutChart(counts, total, sheetName) {
+    const radius = 42;
+    const circ = 2 * Math.PI * radius;
+    let offset = 0;
+    const slices = counts
+      .map(([name, n], i) => {
+        const len = total ? (n / total) * circ : 0;
+        const dash = `${len} ${Math.max(circ - len, 0)}`;
+        const slice = `<circle class="viz-slice" r="${radius}" cx="60" cy="60" fill="none" stroke="${SLICE_COLORS[i % SLICE_COLORS.length]}" stroke-width="16" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"><title>${esc(name)}: ${n}</title></circle>`;
+        offset += len;
+        return slice;
+      })
+      .join("");
+    return `
+      <svg class="viz-donut" viewBox="0 0 120 120" role="img" aria-label="${esc(sheetName)} category chart">
+        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(14,26,31,0.08)" stroke-width="16"></circle>
+        ${slices}
+        <text class="viz-donut-total" x="60" y="58" text-anchor="middle">${total}</text>
+        <text class="viz-donut-sub" x="60" y="73" text-anchor="middle">rows</text>
+      </svg>`;
+  }
+
   function fillNav(state) {
     const list = document.getElementById("nav-sheets");
     if (list) {
@@ -98,18 +140,14 @@
       .map((sheet) => {
         const cfg = categoryConfig(sheet.slug);
         const counts = cfg ? buildCategoryCounts(sheet.rows, cfg) : [["All rows", sheet.rows.length]];
-        const max = Math.max(...counts.map(([, n]) => n), 1);
-        const bars = counts
-          .map(([name, n]) => {
-            const pct = Math.max(4, Math.round((n / max) * 100));
-            const rawShare = sheet.rows.length ? (n / sheet.rows.length) * 100 : 0;
-            const share = n > 0 && rawShare < 1 ? "<1" : String(Math.round(rawShare));
+        const legend = counts
+          .map(([name, n], i) => {
             const href = cfg ? `${sheetHref(sheet.slug)}#${slugifyCat(name)}` : sheetHref(sheet.slug);
             return `
-              <a class="viz-bar" href="${href}">
-                <span class="viz-bar-label">${esc(name)}</span>
-                <span class="viz-bar-track" aria-hidden="true"><span class="viz-bar-fill" style="width:${pct}%"></span></span>
-                <span class="viz-bar-count">${n}<small>${share}%</small></span>
+              <a class="viz-legend-item" href="${href}">
+                <span class="viz-swatch" style="background:${SLICE_COLORS[i % SLICE_COLORS.length]}"></span>
+                <span class="viz-legend-label">${esc(name)}</span>
+                <span class="viz-legend-count">${n}<small>${shareLabel(n, sheet.rows.length)}%</small></span>
               </a>`;
           })
           .join("");
@@ -124,7 +162,10 @@
               <a class="hit-open" href="${sheetHref(sheet.slug)}">Open sheet</a>
             </header>
             <p class="viz-card-meta">${sheet.rows.length} rows · ${counts.length} categories</p>
-            <div class="viz-bars">${bars}</div>
+            <div class="viz-donut-wrap">
+              ${donutChart(counts, sheet.rows.length, sheet.name)}
+              <div class="viz-legend">${legend}</div>
+            </div>
           </section>`;
       })
       .join("");

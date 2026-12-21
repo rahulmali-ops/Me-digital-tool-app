@@ -523,46 +523,58 @@ mark { background: rgba(217, 119, 6, 0.22); color: inherit; padding: 0 0.1rem; }
   color: rgba(14, 26, 31, 0.6);
   font-size: 0.82rem;
 }
-.viz-bars { display: grid; gap: 0.45rem; }
-.viz-bar {
+.viz-donut-wrap {
   display: grid;
-  grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr) 4.2rem;
-  gap: 0.55rem;
-  align-items: center;
-  padding: 0.28rem 0.15rem;
-  border-radius: 0.55rem;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
 }
-.viz-bar:hover { background: rgba(20, 184, 166, 0.08); }
-.viz-bar-label {
-  font-size: 0.82rem;
+.viz-donut { width: 148px; height: 148px; display: block; margin-top: 0.15rem; }
+.viz-donut-total {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.viz-donut-sub {
+  font-family: var(--font-body);
+  font-size: 8px;
+  fill: rgba(14, 26, 31, 0.55);
+}
+.viz-legend { display: grid; gap: 0.28rem; }
+.viz-legend-item {
+  display: grid;
+  grid-template-columns: 0.7rem minmax(0, 1fr) 3.4rem;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.22rem 0.2rem;
+  border-radius: 0.45rem;
+}
+.viz-legend-item:hover { background: rgba(20, 184, 166, 0.08); }
+.viz-swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+}
+.viz-legend-label {
+  font-size: 0.8rem;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.viz-bar-track {
-  height: 0.7rem;
-  border-radius: 999px;
-  background: rgba(14, 26, 31, 0.08);
-  overflow: hidden;
-}
-.viz-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--teal), var(--teal-soft));
-}
-.viz-bar-count {
+.viz-legend-count {
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
-.viz-bar-count small {
+.viz-legend-count small {
   display: block;
   color: rgba(14, 26, 31, 0.5);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
 }
 @media (max-width: 900px) {
   .viz-grid { grid-template-columns: 1fr; }
-  .viz-bar { grid-template-columns: minmax(5.5rem, 7.5rem) minmax(0, 1fr) 3.6rem; }
+  .viz-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .viz-legend { width: 100%; }
 }

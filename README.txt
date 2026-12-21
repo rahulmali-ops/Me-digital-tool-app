@@ -18,8 +18,8 @@ Search works across the sheet. Sheet search also shows local suggestions as you 
 
 Visualize (visualize.html)
 --------------------------
-One page of category charts for every sheet. Click a bar to open that
-category on the sheet. Counts follow the live inventory in this browser.
+One page of circular category charts for every sheet. Click a category
+to open it on the sheet. Counts follow the live inventory in this browser.
 
 Search (search.html)
 --------------------
